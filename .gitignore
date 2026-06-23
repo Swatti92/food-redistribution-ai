@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environments
+.venv/
+venv/
+env/
+
+# MLflow
+mlruns/
+mlflow.db
+
+# VS Code
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model Files
+artifacts/models/*.pkl
+artifacts/models/*.joblib
+
+# OS Files
+.DS_Store
+Thumbs.db
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environments
+.venv/
+venv/
+env/
+
+# MLflow
+mlruns/
+mlflow.db
+
+# VS Code
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model Files
+artifacts/models/*.pkl
+artifacts/models/*.joblib
+
+# OS Files
+.DS_Store
+Thumbs.db
