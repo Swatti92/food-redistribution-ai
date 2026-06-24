@@ -5,9 +5,6 @@ import matplotlib.pyplot as plt
 
 
 def create_reports(pipeline, X, metrics):
-    """
-    Creates evaluation reports and plots.
-    """
 
     os.makedirs("artifacts/reports", exist_ok=True)
     os.makedirs("artifacts/plots", exist_ok=True)
@@ -27,58 +24,45 @@ def create_reports(pipeline, X, metrics):
         "importance": coefficients
     })
 
-    importance_df["abs_importance"] = (
-        importance_df["importance"].abs()
-    )
+    importance_df["abs_importance"] = importance_df["importance"].abs()
 
     importance_df = importance_df.sort_values(
         "abs_importance",
         ascending=False
     )
 
-    # Save CSV
-    importance_df.to_csv(
-        "artifacts/reports/feature_importance.csv",
-        index=False
-    )
+    feature_path = "artifacts/reports/feature_importance.csv"
+    importance_df.to_csv(feature_path, index=False)
 
     # =====================================================
-    # FEATURE IMPORTANCE PLOT
+    # PLOT
     # =====================================================
 
     top10 = importance_df.head(10)
 
     plt.figure(figsize=(10, 6))
-    plt.barh(
-        top10["feature"][::-1],
-        top10["importance"][::-1]
-    )
-
+    plt.barh(top10["feature"][::-1], top10["importance"][::-1])
     plt.title("Top 10 Important Features")
     plt.tight_layout()
 
-    plt.savefig(
-        "artifacts/plots/feature_importance.png"
-    )
-
+    plot_path = "artifacts/plots/feature_importance.png"
+    plt.savefig(plot_path)
     plt.close()
 
     # =====================================================
     # METRICS REPORT
     # =====================================================
 
-    with open(
-        "artifacts/reports/final_metrics.json",
-        "w"
-    ) as f:
+    metrics_path = "artifacts/reports/final_metrics.json"
+    with open(metrics_path, "w") as f:
         json.dump(metrics, f, indent=4)
 
-    print(
-        "\n✅ Feature Importance Saved"
-    )
+    print("\n✅ Feature Importance Saved")
+    print("📊 Plot Saved")
+    print("📄 Metrics Saved")
 
-    print(
-        "✅ Metrics Report Saved"
-    )
-
-    return importance_df
+    return {
+        "feature_importance": feature_path,
+        "plot": plot_path,
+        "metrics": metrics_path
+    }
