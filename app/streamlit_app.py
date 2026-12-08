@@ -1,8 +1,4 @@
-import streamlit as st
-import joblib
-import pandas as pd
-import json
-import os
+from src.utils.ngo_recommendation import recommend_ngos
 import sys
 import os
 
@@ -11,6 +7,13 @@ sys.path.append(
         os.path.join(os.path.dirname(__file__), "..")
     )
 )
+import streamlit as st
+import joblib
+import pandas as pd
+import json
+
+
+from src.utils import pdf_report
 from src.features.feature_engineering import build_features
 
 # =========================
@@ -35,7 +38,7 @@ st.title("🍱 Food Redistribution AI")
 st.subheader("AI-powered Food Donation Prioritization System")
 
 # =========================
-# METRICS (OPTIONAL)
+# METRICS
 # =========================
 if os.path.exists("artifacts/reports/final_metrics.json"):
     with open("artifacts/reports/final_metrics.json", "r") as f:
@@ -71,7 +74,7 @@ with col2:
 ngo_efficiency = st.slider("NGO Efficiency", 0.4, 1.0, 0.8)
 
 # =========================
-# CREATE INPUT DF
+# INPUT DF
 # =========================
 input_data = pd.DataFrame([{
     "time_to_expiry": time_to_expiry,
@@ -86,38 +89,82 @@ input_data = pd.DataFrame([{
 }])
 
 # =========================
-# FEATURE ENGINEERING (CRITICAL FIX)
+# FEATURE ENGINEERING
 # =========================
 input_data = build_features(input_data)
 
 # =========================
 # =========================
-# PREDICTION
+# 🚀 PREDICTION ENGINE (FINAL UPGRADED VERSION)
 # =========================
-
 if st.button("🚀 Predict Urgency"):
 
     probability = model.predict_proba(input_data)[0][1]
     prediction = int(probability >= threshold)
 
-    st.divider()
+    risk_score = probability * 100
 
+    st.divider()
     st.metric("Urgency Probability", f"{probability:.2%}")
+
+
+    # =========================
+    # 📊 RISK GAUGE (VISUAL + CLEAN)
+    # =========================
+    st.subheader("📊 Risk Level")
+
+    st.progress(int(risk_score))
+
+    if risk_score < 40:
+        st.success(f"🟢 LOW RISK — {risk_score:.1f}/100")
+        risk_level = "LOW"
+        risk_color = "🟢"
+    elif risk_score < 70:
+        st.warning(f"🟠 MEDIUM RISK — {risk_score:.1f}/100")
+        risk_level = "MEDIUM"
+        risk_color = "🟠"
+    else:
+        st.error(f"🔴 HIGH RISK — {risk_score:.1f}/100")
+        risk_level = "HIGH"
+        risk_color = "🔴"
+
+    # =========================
+    # 🎯 FINAL DECISION
+    # =========================
+
+    st.subheader("🎯 Final Decision")
 
     if prediction == 1:
         st.error("🚨 HIGH PRIORITY DONATION")
+        decision = "HIGH PRIORITY"
     else:
         st.success("🍱 NORMAL PRIORITY DONATION")
+        decision = "NORMAL PRIORITY"
+    st.subheader("📋 Executive Dashboard")
+
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric("Risk Score", f"{risk_score:.1f}/100")
+    c2.metric("Decision", decision)
+    c3.metric("Threshold", f"{threshold:.2f}")
 
     # =========================
-    # WHY THIS PREDICTION?
+    # 🧠 QUICK INSIGHT (1 LINE AI STYLE)
     # =========================
-    ngo_overload = input_data["ngo_overload"].iloc[0]
-    extreme_urgency = input_data["extreme_urgency"].iloc[0]
-    capacity_stress = input_data["capacity_stress"].iloc[0]
+    st.info(
+        f"{risk_color} Risk is {risk_level.lower()} and model classified this as {decision.lower()} case."
+    )
+    # =========================
+    # 🧠 WHY THIS PREDICTION (FINAL CLEAN VERSION)
+    # =========================
 
-    st.subheader("🔍 Why this prediction?")
+    st.divider()
+    st.markdown("## 🧠 AI Decision Explanation Engine")
+    st.caption("The model analyzes multiple risk signals and explains the prediction clearly.")
 
+    # -------------------------
+    # BUILD REASONS
+    # -------------------------
     reasons = []
 
     if time_to_expiry < 10:
@@ -126,41 +173,168 @@ if st.button("🚀 Predict Urgency"):
     if perishability_score == 3:
         reasons.append("🔴 Highly perishable food")
 
-    if ngo_overload == 1:
-        reasons.append("🔴 NGO capacity is overloaded")
-
     if traffic_score > 7:
         reasons.append("🟠 Heavy traffic may delay delivery")
 
     if weather_risk > 3:
         reasons.append("🟠 Weather conditions increase risk")
+
     if estimated_delivery_time > (time_to_expiry * 0.5):
-        reasons.append(
-            "🟠 Delivery time is high relative to expiry time"
-    )
+        reasons.append("🟠 Delivery time is high relative to expiry time")
 
+    # fallback (model-based insight)
     if len(reasons) == 0:
-
-        if probability > 0.50:
-            reasons.append(
-            "🟡 Model detected a combination of moderate risk factors"
-        )
+        if probability > 0.5:
+            reasons.append("🟡 Model detected moderate risk combination")
         else:
-            reasons.append(
-            "🟢 No major urgency factors detected"
-        )
+            reasons.append("🟢 No major urgency factors detected")
 
-for reason in reasons:
-    st.write(reason)
+    # -------------------------
+    # GROUPING
+    # -------------------------
+    high_risk = []
+    medium_risk = []
+    info = []
 
-# =========================
-# FEATURE IMPORTANCE
-# =========================
-st.divider()
-st.header("Model Explainability")
+    for r in reasons:
+        if "🔴" in r:
+            high_risk.append(r)
+        elif "🟠" in r:
+            medium_risk.append(r)
+        else:
+            info.append(r)
 
-if os.path.exists("artifacts/plots/feature_importance.png"):
-    st.image(
-        "artifacts/plots/feature_importance.png",
-        caption="Top Features Affecting Urgency"
+    # -------------------------
+    # DISPLAY CLEANLY
+    # -------------------------
+    if high_risk:
+        st.markdown("### 🔴 Critical Risk Factors")
+        for r in high_risk:
+            st.markdown(f"- {r}")
+
+    if medium_risk:
+        st.markdown("### 🟠 Moderate Risk Factors")
+        for r in medium_risk:
+            st.markdown(f"- {r}")
+
+    if info:
+        st.markdown("### 🟡 Model Insights")
+        for r in info:
+            st.markdown(f"- {r}")
+
+    # =========================
+    # =========================
+    # 🧠 AI GENERATED SUMMARY
+    # =========================
+    st.divider()
+    st.header("🧠 AI Summary")
+
+    summary = ""
+
+    if risk_score >= 70:
+        summary = "This donation has high urgency due to strong risk indicators."
+    elif risk_score >= 40:
+        summary = "This donation shows moderate urgency and should be monitored closely."
+    else:
+        summary = "This donation has low urgency and can follow normal processing."
+
+    if time_to_expiry < 10:
+        summary += " Food expiry time is a significant risk factor."
+
+    if traffic_score > 7:
+        summary += " Traffic conditions may delay delivery."
+
+    if weather_risk > 3:
+        summary += " Weather conditions increase delivery risk."
+
+    st.info(summary)
+    st.divider()
+    st.header("🏥 Recommended NGOs")
+
+    recommended = recommend_ngos(food_quantity)
+
+    display = recommended[
+        [
+            "ngo_name",
+            "capacity_available",
+            "distance_km",
+            "Suitability (%)"
+        ]
+    ].rename(
+        columns={
+            "ngo_name":"NGO",
+            "capacity_available":"Capacity",
+            "distance_km":"Distance (km)"
+        }
     )
+
+    st.dataframe(
+        display,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    best = recommended.iloc[0]
+
+    st.success(
+        f"""
+    ### ✅ AI Recommendation
+
+    **{best['ngo_name']}** is the best NGO for this donation.
+
+    Reason:
+
+    • Highest suitability score
+
+    • Capacity available: {best['capacity_available']} kg
+
+    • Distance: {best['distance_km']} km
+
+    • Overall suitability: {best['Suitability (%)']}%
+    """
+    )
+
+    # =========================
+    # FEATURE IMPORTANCE
+    # =========================
+    st.divider()
+    st.header("Model Explainability")
+
+    img_path = "artifacts/plots/feature_importance.png"
+
+    if os.path.exists(img_path):
+        st.image(
+            img_path,
+            caption="Top Features Affecting Urgency"
+        )
+    # =========================
+    # PDF REPORT (SAFE CALL)
+    # =========================
+    import time
+
+    pdf_file = f"donation_report_{int(time.time())}.pdf"
+
+    pdf_report.generate_pdf_report(
+        pdf_file,
+        probability,
+        "HIGH PRIORITY" if prediction == 1 else "NORMAL PRIORITY",
+        reasons,
+        time_to_expiry,
+        food_quantity,
+        ngo_capacity_available,
+        distance_km,
+        traffic_score,
+        weather_risk,
+        ngo_efficiency,
+        threshold
+    )
+    st.write("PDF EXISTS:", os.path.exists(pdf_file))
+    st.write("PDF PATH:", os.path.abspath(pdf_file))
+
+    with open(pdf_file, "rb") as f:
+        st.download_button(
+            label="📄 Download Donation Report",
+            data=f,
+            file_name=pdf_file,
+            mime="application/pdf"
+        )

@@ -1,56 +1,38 @@
+
 # Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
 
-# Virtual Environments
+# Virtual environments
 .venv/
 venv/
 env/
+
+# Secrets
+.env
+.env.*
+!.env.example
 
 # MLflow
 mlruns/
 mlflow.db
 
-# VS Code
+# Generated models
+artifacts/models/*.pkl
+artifacts/models/*.joblib
+
+# Generated PDF reports
+donation_report_*.pdf
+
+# Logs
+*.log
+
+# Editors
 .vscode/
 
 # Jupyter
 .ipynb_checkpoints/
 
-# Model Files
-artifacts/models/*.pkl
-artifacts/models/*.joblib
-
-# OS Files
-.DS_Store
-Thumbs.db
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# Virtual Environments
-.venv/
-venv/
-env/
-
-# MLflow
-mlruns/
-mlflow.db
-
-# VS Code
-.vscode/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Model Files
-artifacts/models/*.pkl
-artifacts/models/*.joblib
-
-# OS Files
+# Operating system
 .DS_Store
 Thumbs.db
