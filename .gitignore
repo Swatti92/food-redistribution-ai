@@ -36,3 +36,9 @@ donation_report_*.pdf
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Added by setup_hardening.py
+.env.docker
+*.bak
+.pytest_cache/
+setup_*.py
