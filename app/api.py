@@ -10,6 +10,11 @@ from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.db import get_connection
+from fastapi import Depends
+from app.auth import require_role
+
+# Legacy endpoints are for administrators only.
+ADMIN_ONLY = [Depends(require_role("admin"))]
 from src.features.feature_engineering import build_features
 from typing import Literal
 
@@ -98,7 +103,7 @@ def predict(data: DonationInput):
 # Create donation and save prediction to PostgreSQL
 # --------------------------------------------------
 
-@app.post("/donations", status_code=status.HTTP_201_CREATED)
+@app.post("/donations", status_code=status.HTTP_201_CREATED, dependencies=ADMIN_ONLY)
 def create_donation(data: DonationCreate):
     try:
         # Keep only the nine fields expected by the ML model.
@@ -179,7 +184,7 @@ def create_donation(data: DonationCreate):
             status_code=500,
             detail="Unable to create donation due to an internal error.",
         )
-@app.get("/donations")
+@app.get("/donations", dependencies=ADMIN_ONLY)
 def get_donations():
     try:
         with get_connection() as conn:
@@ -204,7 +209,7 @@ def get_donations():
             status_code=503,
             detail="Unable to retrieve donations right now.",
         )
-@app.get("/donations/{donation_id}")
+@app.get("/donations/{donation_id}", dependencies=ADMIN_ONLY)
 def get_donation(donation_id: int):
     try:
         with get_connection() as conn:
@@ -237,7 +242,7 @@ class DonationStatusUpdate(BaseModel):
     status: Literal["available", "assigned", "completed", "cancelled"]
 
 
-@app.patch("/donations/{donation_id}/status")
+@app.patch("/donations/{donation_id}/status", dependencies=ADMIN_ONLY)
 def update_donation_status(
     donation_id: int,
     data: DonationStatusUpdate,
@@ -273,7 +278,7 @@ def update_donation_status(
             status_code=503,
             detail="Unable to update donation right now.",
         )
-@app.post("/donations/{donation_id}/assign")
+@app.post("/donations/{donation_id}/assign", dependencies=ADMIN_ONLY)
 def assign_donation(donation_id: int):
     try:
         with get_connection() as conn:
@@ -367,3 +372,8 @@ def assign_donation(donation_id: int):
             status_code=503,
             detail="Unable to assign donation right now.",
         )
+
+
+# Role-based portal endpoints (auth, donor, NGO, alerts)
+from app.routers.portal import router as portal_router
+app.include_router(portal_router)

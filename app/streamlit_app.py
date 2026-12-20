@@ -25,7 +25,14 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
+from app.ui.theme import apply_theme
+from app.ui.login import require_login
+apply_theme()
+require_login()
+from app.ui.api_auth import install_token_forwarding
+install_token_forwarding()
+from app.ui.portals import route_by_role
+route_by_role()
 # --------------------------------------------------
 # PREMIUM DARK THEME
 # --------------------------------------------------
