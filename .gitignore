@@ -2,32 +2,36 @@
 # Python
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
 
 # Virtual environments
 .venv/
 venv/
 env/
 
-# Secrets
+# Secrets and environment files
 .env
 .env.*
 !.env.example
+!.env.docker.example
 
 # MLflow
 mlruns/
 mlflow.db
 
-# Generated models
-artifacts/models/*.pkl
-artifacts/models/*.joblib
+# Model artifacts
+# Keep trained model files in Git because the API loads them at startup.
 
-# Generated PDF reports
+# Generated reports
 donation_report_*.pdf
 
-# Logs
+# Logs and backups
 *.log
+*.bak
 
-# Editors
+# Local editor settings
 .vscode/
 
 # Jupyter
@@ -37,8 +41,13 @@ donation_report_*.pdf
 .DS_Store
 Thumbs.db
 
-# Added by setup_hardening.py
-.env.docker
-*.bak
-.pytest_cache/
+# Build outputs
+build/
+dist/
+*.egg-info/
+
+# Local Streamlit secrets
+.streamlit/secrets.toml
+
+# One-time setup scripts
 setup_*.py
