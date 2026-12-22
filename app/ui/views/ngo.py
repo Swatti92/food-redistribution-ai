@@ -138,7 +138,7 @@ def _impact(o: dict) -> None:
         return
     st.subheader("Food collected per week (kg)")
     weekly = pd.DataFrame(o["weekly_kg"]).set_index("week")
-    st.bar_chart(weekly["kg"], color="#FFFFFF")
+    st.bar_chart(weekly["kg"], color="#63a7ff")
     st.subheader("By type of food")
     st.dataframe(
         pd.DataFrame([{"Type": CATEGORY_LABEL.get(r["category"], r["category"]), "Pickups": r["pickups"], "Kg": r["kg"]}

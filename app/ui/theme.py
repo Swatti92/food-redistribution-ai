@@ -1,43 +1,151 @@
+
 import streamlit as st
 
 _CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
-:root{--bg:#000;--panel:#0A0A0A;--line:#2B2B2B;--text:#FFF;--muted:#8C8C8C;--soft:#D0D0D0;}
-html, body, [class*="css"], .stApp { font-family:'Space Grotesk',system-ui,sans-serif; }
-.stApp { background:var(--bg); color:var(--text); }
-header[data-testid="stHeader"] { background:transparent; }
-.block-container { padding-top:2.2rem; max-width:1280px; }
-h1,h2,h3,h4 { letter-spacing:-0.01em; color:var(--text); }
-h1 { font-weight:700; border-bottom:1px solid #FFF; padding-bottom:.6rem; }
-h2 { font-weight:500; border-left:3px solid #FFF; padding-left:.7rem; margin-top:2rem; }
-h3 { font-weight:500; color:var(--soft); }
-[data-testid="stMetric"]{ background:var(--panel); border:1px solid var(--line); border-radius:2px; padding:.9rem 1rem; }
-[data-testid="stMetricValue"]{ font-family:'IBM Plex Mono',monospace; font-weight:500; }
-[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p { color:var(--muted); }
-.stTextInput input, .stNumberInput input, .stSelectbox div[data-baseweb="select"] > div, .stTextArea textarea {
-  background:var(--bg)!important; color:var(--text)!important; border:1px solid var(--line)!important; border-radius:2px!important; }
-.stTextInput input:focus, .stNumberInput input:focus, .stTextArea textarea:focus { border-color:#FFF!important; box-shadow:0 0 0 1px #FFF!important; }
-label, .stSlider label { color:var(--soft)!important; }
-.stSlider [role="slider"]{ background:#FFF!important; border:2px solid #000!important; }
-.stButton > button, .stDownloadButton > button, .stFormSubmitButton > button{
-  background:#FFF; color:#000; border:1px solid #FFF; border-radius:2px; font-weight:700; transition:background .15s,color .15s; }
-.stButton > button:hover, .stDownloadButton > button:hover, .stFormSubmitButton > button:hover{ background:#000; color:#FFF; border-color:#FFF; }
-.stButton > button:focus-visible, .stFormSubmitButton > button:focus-visible{ outline:2px solid #FFF; outline-offset:3px; }
-.stProgress > div > div > div > div { background:#FFF; }
-.stProgress > div > div > div { background:var(--line); }
-[data-testid="stAlert"]{ border-radius:2px; background:var(--bg); color:var(--text); border:1px solid var(--line); }
-[data-testid="stAlert"] * { color:inherit; }
-[data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]){ border:2px dashed #FFF; }
-[data-testid="stAlert"]:has([data-testid="stAlertContentError"]){ background:#FFF; color:#000; border:2px solid #FFF; font-weight:700; }
-[data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]){ border-left:4px solid #FFF; }
-[data-testid="stDataFrame"], [data-testid="stTable"]{ border:1px solid var(--line); border-radius:2px; }
-[data-testid="stExpander"]{ border:1px solid var(--line); border-radius:2px; background:var(--panel); }
-hr { border-color:var(--line)!important; }
-section[data-testid="stSidebar"]{ background:var(--panel); border-right:1px solid var(--line); }
-code, pre, kbd { font-family:'IBM Plex Mono',monospace!important; background:var(--panel)!important; color:var(--text)!important; border:1px solid var(--line); }
-[data-testid="stImage"] img { border:1px solid var(--line); border-radius:2px; }
-@media (prefers-reduced-motion: reduce){ *{ transition:none!important; animation:none!important; } }
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg: #0b1120;
+    --panel: #121c2e;
+    --panel2: #172438;
+    --border: #26364d;
+    --text: #edf4fc;
+    --muted: #91a3b9;
+    --teal: #32d6bd;
+    --blue: #63a7ff;
+    --sidebar: #0e192a;
+}
+
+html, body, [class*="css"], .stApp {
+    font-family: 'DM Sans', sans-serif;
+}
+.stApp { background: var(--bg); color: var(--text); }
+header[data-testid="stHeader"] { background: rgba(11,17,32,0.95); }
+.block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1500px; }
+
+h1, h2, h3, h4 {
+    font-family: 'Space Grotesk', sans-serif !important;
+    color: var(--text) !important;
+    letter-spacing: -0.02em;
+}
+h1, h2, h3 { font-weight: 700; }
+p, li, label { color: var(--text); }
+
+section[data-testid="stSidebar"] {
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+}
+section[data-testid="stSidebar"] * { color: var(--text); }
+
+[data-testid="stMetric"] {
+    background: linear-gradient(145deg, #17263b, #111c2d);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+}
+[data-testid="stMetricValue"] {
+    color: #f4f8ff !important;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+}
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] p { color: var(--muted) !important; }
+
+.stTextInput input, .stNumberInput input, .stTextArea textarea,
+.stDateInput input, [data-baseweb="select"] > div {
+    background: #101b2d !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+}
+.stTextInput input:focus, .stNumberInput input:focus,
+.stTextArea textarea:focus, .stDateInput input:focus {
+    border-color: var(--teal) !important;
+    box-shadow: 0 0 0 1px var(--teal) !important;
+}
+label, .stSlider label { color: #cbd8e8 !important; }
+
+div.stButton > button, div.stDownloadButton > button,
+div.stFormSubmitButton > button {
+    background: linear-gradient(100deg, #25bda9, #32d6bd) !important;
+    color: #071923 !important;
+    border: 1px solid transparent !important;
+    border-radius: 10px !important;
+    font-weight: 800 !important;
+    min-height: 43px;
+    transition: all .2s ease;
+}
+div.stButton > button:hover, div.stDownloadButton > button:hover,
+div.stFormSubmitButton > button:hover {
+    background: #6be5d2 !important;
+    color: #071923 !important;
+    transform: translateY(-1px);
+}
+div.stButton > button:focus-visible,
+div.stFormSubmitButton > button:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 3px;
+}
+
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+}
+.stTabs [data-baseweb="tab"] { color: var(--muted) !important; }
+.stTabs [aria-selected="true"] {
+    color: var(--teal) !important;
+    border-bottom-color: var(--teal) !important;
+}
+
+[data-testid="stAlert"] {
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+[data-testid="stAlert"] * { color: inherit; }
+
+[data-testid="stExpander"] {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--panel);
+}
+[data-testid="stDataFrame"], [data-testid="stTable"] {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+.stProgress > div > div > div > div { background: var(--teal); }
+.stProgress > div > div > div { background: var(--border); }
+.stSlider [role="slider"] {
+    background: var(--teal) !important;
+    border: 2px solid var(--bg) !important;
+}
+
+[data-testid="stVegaLiteChart"], [data-testid="stPlotlyChart"] {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px;
+}
+code, pre, kbd {
+    font-family: 'IBM Plex Mono', monospace !important;
+    background: var(--panel) !important;
+    color: var(--teal) !important;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+hr { border-color: var(--border) !important; }
+a { color: var(--blue) !important; }
+
+[data-testid="stImage"] img {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}
 </style>
 """
 
