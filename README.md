@@ -12,11 +12,11 @@ FoodRescue AI predicts donation urgency, automatically matches food donations wi
 
 | Login | Donor Donation | Donor Progress |
 |---|---|---|
-| ![Login](docs/screenshots/login.png) | ![Donor Donation](docs/screenshots/donor-donate.png) | ![Donor Progress](docs/screenshots/donor-progress.png) |
+| ![Login](https://raw.githubusercontent.com/Swatti92/food-redistribution-ai/polish-v1/docs/screenshots/login.png) | ![Donor Donation](https://raw.githubusercontent.com/Swatti92/food-redistribution-ai/polish-v1/docs/screenshots/donor-donate.png) | ![Donor Progress](https://raw.githubusercontent.com/Swatti92/food-redistribution-ai/polish-v1/docs/screenshots/donor-progress.png) |
 
 | NGO Inbox | Admin Dashboard |
 |---|---|
-| ![NGO Inbox](docs/screenshots/ngo-inbox.png) | ![Admin Dashboard](docs/screenshots/admin-attention.png) |
+| ![NGO Inbox](https://raw.githubusercontent.com/Swatti92/food-redistribution-ai/polish-v1/docs/screenshots/ngo-inbox.png) | ![Admin Dashboard](https://raw.githubusercontent.com/Swatti92/food-redistribution-ai/polish-v1/docs/screenshots/admin-attention.png) |
 
 ## Key Features
 
